@@ -1,0 +1,55 @@
+{
+  "cluster": "reminder-production-cluster",
+  "services": {
+    "api-gateway": {
+      "minCapacity": 2,
+      "maxCapacity": 20,
+      "targetTracking": {
+        "metric": "ALBRequestCountPerTarget",
+        "targetValue": 1000,
+        "scaleInCooldown": 120,
+        "scaleOutCooldown": 30
+      }
+    },
+    "user-service": {
+      "minCapacity": 2,
+      "maxCapacity": 10,
+      "targetTracking": {
+        "metric": "ECSServiceAverageCPUUtilization",
+        "targetValue": 65
+      }
+    },
+    "reminder-service": {
+      "minCapacity": 2,
+      "maxCapacity": 16,
+      "targetTracking": {
+        "metric": "ECSServiceAverageCPUUtilization",
+        "targetValue": 65
+      }
+    },
+    "scheduler-service": {
+      "minCapacity": 2,
+      "maxCapacity": 4,
+      "note": "Redundant active/standby tasks coordinated via Redis distributed lock (lock:scheduler:poll)"
+    },
+    "notification-service": {
+      "minCapacity": 4,
+      "maxCapacity": 32,
+      "targetTracking": {
+        "metric": "KafkaConsumerGroupLag",
+        "topic": "notification-jobs",
+        "partitions": 32,
+        "targetValue": 500,
+        "scaleOutCooldown": 30
+      }
+    },
+    "worker-service": {
+      "minCapacity": 2,
+      "maxCapacity": 12,
+      "targetTracking": {
+        "metric": "ECSServiceAverageCPUUtilization",
+        "targetValue": 70
+      }
+    }
+  }
+}

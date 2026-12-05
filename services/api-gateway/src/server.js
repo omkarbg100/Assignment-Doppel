@@ -2,6 +2,8 @@ const Redis = require('ioredis');
 const config = require('./config/env');
 const logger = require('./utils/logger');
 const { createApp } = require('./app');
+const { createRateLimiter } = require('./middleware/rateLimiter');
+const { createGatewayRouter } = require('./routes/gatewayRoutes');
 
 async function start() {
   const redisClient = new Redis(config.redisUrl, {
@@ -16,7 +18,12 @@ async function start() {
   await redisClient.connect();
   logger.info('Connected to Redis');
 
-  const app = createApp({ redisClient });
+  const app = createApp({
+    redisClient,
+    rateLimiter: createRateLimiter(redisClient),
+    gatewayRouter: createGatewayRouter(),
+  });
+
   const server = app.listen(config.port, () => {
     logger.info(`api-gateway listening on port ${config.port}`);
   });

@@ -2,6 +2,8 @@ const mongoose = require('mongoose');
 const config = require('./config/env');
 const logger = require('./utils/logger');
 const { createApp } = require('./app');
+const { getRedisClient } = require('./services/redisClient');
+const { createUserRouter } = require('./routes/userRoutes');
 
 async function start() {
   await mongoose.connect(config.mongoUri, {
@@ -10,7 +12,15 @@ async function start() {
   });
   logger.info('Connected to MongoDB');
 
-  const app = createApp();
+  const redisClient = getRedisClient();
+  await redisClient.connect();
+  logger.info('Connected to Redis');
+
+  const app = createApp({
+    redisClient,
+    userRouter: createUserRouter(),
+  });
+
   const server = app.listen(config.port, () => {
     logger.info(`user-service listening on port ${config.port}`);
   });
@@ -18,6 +28,7 @@ async function start() {
   const shutdown = async (signal) => {
     logger.info(`Received ${signal}, shutting down user-service`);
     server.close(async () => {
+      await redisClient.quit();
       await mongoose.disconnect();
       process.exit(0);
     });

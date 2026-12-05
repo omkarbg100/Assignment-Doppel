@@ -1,0 +1,76 @@
+### Health Check (API Gateway)
+GET http://localhost:3000/health
+
+### 1. Register User
+POST http://localhost:3000/api/auth/register
+Content-Type: application/json
+
+{
+  "name": "Alice Johnson",
+  "email": "alice@example.com",
+  "password": "StrongPassword123!",
+  "timezone": "UTC",
+  "notificationPreferences": {
+    "email": true,
+    "push": true,
+    "sms": false
+  }
+}
+
+### 2. Login
+POST http://localhost:3000/api/auth/login
+Content-Type: application/json
+
+{
+  "email": "alice@example.com",
+  "password": "StrongPassword123!"
+}
+
+### 3. Create Monthly Bill Reminder (replace <JWT> with login token)
+POST http://localhost:3000/api/reminders
+Authorization: Bearer <JWT>
+Content-Type: application/json
+
+{
+  "title": "Apartment Rent",
+  "type": "BILL",
+  "amount": 1800,
+  "currency": "USD",
+  "category": "Housing",
+  "recipient": "landlord@oakridge.com",
+  "dueDay": 1,
+  "advanceNoticeDays": 2,
+  "channels": ["email", "push"]
+}
+
+### 4. Create Failing Reminder to Test Retry + DLQ Pipeline
+POST http://localhost:3000/api/reminders
+Authorization: Bearer <JWT>
+Content-Type: application/json
+
+{
+  "title": "Failing Vendor Test",
+  "type": "BILL",
+  "amount": 50,
+  "currency": "USD",
+  "category": "Test",
+  "recipient": "fail@vendor.test",
+  "dueDay": 10,
+  "advanceNoticeDays": 0,
+  "channels": ["email"]
+}
+
+### 5. Trigger Immediate Notification Job
+POST http://localhost:3000/api/reminders/<REMINDER_ID>/trigger
+Authorization: Bearer <JWT>
+
+### 6. Check Notification Delivery Logs
+GET http://localhost:3000/api/notifications
+Authorization: Bearer <JWT>
+
+### 7. Trigger Scheduler Poll Manually (Internal Endpoint)
+POST http://localhost:3003/internal/poll
+
+### 8. Inspect Worker Metrics & DLQ (Internal Endpoints)
+GET http://localhost:3005/metrics
+GET http://localhost:3005/dlq

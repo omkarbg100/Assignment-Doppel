@@ -1,0 +1,155 @@
+{
+  "info": {
+    "name": "Scalable Recurring Payment Reminder System",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "End-to-end API requests for User, Reminder, and Notification flows via API Gateway."
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:3000" },
+    { "key": "token", "value": "" },
+    { "key": "reminderId", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "Gateway Health",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/health"
+      }
+    },
+    {
+      "name": "Register User",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "const json = pm.response.json();",
+              "if (json.data && json.data.token) { pm.collectionVariables.set('token', json.data.token); }"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"Alice Johnson\",\n  \"email\": \"alice@example.com\",\n  \"password\": \"StrongPass123!\",\n  \"phone\": \"+15550199\",\n  \"timezone\": \"America/New_York\",\n  \"notificationPreferences\": {\n    \"email\": true,\n    \"push\": true,\n    \"sms\": false\n  }\n}"
+        },
+        "url": "{{baseUrl}}/api/auth/register"
+      }
+    },
+    {
+      "name": "Login User",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "const json = pm.response.json();",
+              "if (json.data && json.data.token) { pm.collectionVariables.set('token', json.data.token); }"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"alice@example.com\",\n  \"password\": \"StrongPass123!\"\n}"
+        },
+        "url": "{{baseUrl}}/api/auth/login"
+      }
+    },
+    {
+      "name": "Get Profile",
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+        "url": "{{baseUrl}}/api/users/me"
+      }
+    },
+    {
+      "name": "Update Profile",
+      "request": {
+        "method": "PUT",
+        "header": [
+          { "key": "Authorization", "value": "Bearer {{token}}" },
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"timezone\": \"UTC\",\n  \"notificationPreferences\": { \"email\": true, \"push\": true, \"sms\": true }\n}"
+        },
+        "url": "{{baseUrl}}/api/users/me"
+      }
+    },
+    {
+      "name": "Create Monthly Bill Reminder",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "const json = pm.response.json();",
+              "if (json.data && json.data._id) { pm.collectionVariables.set('reminderId', json.data._id); }"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Authorization", "value": "Bearer {{token}}" },
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"title\": \"City Power Electric Bill\",\n  \"type\": \"BILL\",\n  \"amount\": 145.50,\n  \"currency\": \"USD\",\n  \"category\": \"Utilities\",\n  \"recipient\": \"billing@citypower.com\",\n  \"dueDay\": 15,\n  \"advanceNoticeDays\": 2,\n  \"channels\": [\"email\", \"push\"],\n  \"notes\": \"Auto-debit from checking account\"\n}"
+        },
+        "url": "{{baseUrl}}/api/reminders"
+      }
+    },
+    {
+      "name": "Create Monthly Salary Reminder",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Authorization", "value": "Bearer {{token}}" },
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"title\": \"Engineering Payroll Disbursement\",\n  \"type\": \"SALARY\",\n  \"amount\": 4500.00,\n  \"currency\": \"USD\",\n  \"category\": \"Payroll\",\n  \"recipient\": \"payroll-team@acme.io\",\n  \"dueDay\": 31,\n  \"advanceNoticeDays\": 1,\n  \"channels\": [\"email\", \"push\"]\n}"
+        },
+        "url": "{{baseUrl}}/api/reminders"
+      }
+    },
+    {
+      "name": "List Reminders",
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+        "url": "{{baseUrl}}/api/reminders?page=1&limit=20"
+      }
+    },
+    {
+      "name": "Trigger Reminder Notification Now",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+        "url": "{{baseUrl}}/api/reminders/{{reminderId}}/trigger"
+      }
+    },
+    {
+      "name": "Get Notification History",
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+        "url": "{{baseUrl}}/api/notifications?limit=20"
+      }
+    }
+  ]
+}
